@@ -17,7 +17,16 @@ jobs:
     steps:
       - name: tools
         run: |
-          sed -i -e 's/^Types: deb$/Types: deb deb-src/' -e '/^Components:/ s/\buniverse\b//g; s/$/ universe/' /etc/apt/sources.list.d/ubuntu.sources
+          awk '
+            /^Types: / {
+              if ($0 !~ /(^|[[:space:]])deb-src([[:space:]]|$)/) $0 = $0 " deb-src"
+            }
+            /^Components: / {
+              if ($0 !~ /(^|[[:space:]])universe([[:space:]]|$)/) $0 = $0 " universe"
+            }
+            { print }
+          ' /etc/apt/sources.list.d/ubuntu.sources > /etc/apt/sources.list.d/ubuntu.sources.tmp
+          mv /etc/apt/sources.list.d/ubuntu.sources.tmp /etc/apt/sources.list.d/ubuntu.sources
           dpkg --add-architecture arm64
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
