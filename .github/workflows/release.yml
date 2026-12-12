@@ -25,10 +25,14 @@ jobs:
         with:
           persist-credentials: false
       - name: rust (pinned by rust-toolchain.toml)
+        env:
+          RUSTUP_HOME: /github/home/.rustup
+          CARGO_HOME: /github/home/.cargo
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"  # the workspace is not owned by the container user
           curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "/github/home/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="/github/home/.cargo/bin:$PATH"
           rustup target add aarch64-unknown-linux-gnu
       - name: release build (x86_64)
         run: |
