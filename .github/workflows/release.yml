@@ -17,14 +17,14 @@ jobs:
     steps:
       - name: tools
         run: |
-          sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sed -i -e 's/^Types: deb$/Types: deb deb-src/' -e '/^Components:/ s/\buniverse\b//g; s/$/ universe/' /etc/apt/sources.list.d/ubuntu.sources
           dpkg --add-architecture arm64
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
             build-essential clang git file curl ca-certificates nodejs dpkg-dev \
             libc6-dev:arm64 gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-            qemu-user-static >/dev/null
-          dpkg-query -W -f='${Package} ${Version}\n' libc6-dev gcc-15 clang binutils
+            qemu-user qemu-user-binfmt >/dev/null
+          dpkg-query -W -f='${Package} ${Version}\n' libc6-dev gcc-15 clang binutils qemu-user
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
